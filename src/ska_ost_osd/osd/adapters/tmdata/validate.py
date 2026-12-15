@@ -2,7 +2,9 @@
 
 Each file in the tmdata directory is read into its storage model, then
 serialised and read back, which must give the same model. Every problem is
-reported, and the command exits with status 1 if there are any.
+reported, and the command exits with status 1 if there are any. Mid's and
+Low's files must be present; another telescope's, such as an ITF's, are
+validated only if its directory is.
 
 Usage: ``osd-validate-tmdata [TMDATA_DIR]``, where ``TMDATA_DIR`` defaults to
 the ``tmdata`` directory where the command is run.
@@ -35,46 +37,24 @@ from ska_ost_osd.osd.common.constant import (
 )
 
 TMDATA_DIR = Path("tmdata")
-MID = TELESCOPE_FILES[Telescope.SKA_MID]
-LOW_TELESCOPE_FILES = [
-    TELESCOPE_FILES[telescope] for telescope in sorted(LOW_TELESCOPES)
-]
-FILE_MODELS: dict[str, type[BaseModel]] = {
-    MID.basic_capabilities: MidBasicCapabilitiesFile,
-    MID.defaults: MidDefaultsFile,
-} | {
-    path: model
-    for files in LOW_TELESCOPE_FILES
-    for path, model in (
-        (files.basic_capabilities, LowBasicCapabilitiesFile),
-        (files.defaults, LowDefaultsFile),
-    )
-}
-# The storage model of every file in each directory
-DIRECTORY_MODELS: dict[str, type[BaseModel]] = (
-    {
-        MID.array_assemblies: MidArrayAssemblyFile,
-        MID.policies: MidPolicyFile,
-        MID.subarray_templates: SubarrayTemplateLibraryFile,
-    }
-    | {
-        directory: model
-        for files in LOW_TELESCOPE_FILES
-        for directory, model in (
-            (files.array_assemblies, LowArrayAssemblyFile),
-            (files.policies, LowPolicyFile),
-            (files.subarray_templates, SubarrayTemplateLibraryFile),
-        )
-    }
-    | {OBSERVING_CYCLES_TMDATA_DIR: CycleFile}
-)
-# The directories that must hold at least one file: without them, every
-# query of the telescope or cycles fails
-REQUIRED_DIRECTORIES = (
-    MID.array_assemblies,
-    *(files.array_assemblies for files in LOW_TELESCOPE_FILES),
-    OBSERVING_CYCLES_TMDATA_DIR,
-)
+# The telescopes the tmdata must have. Tmdata without another telescope, such
+# as an ITF, is valid, so the data can add it after the release that supports it
+COMPULSORY_TELESCOPES = (Telescope.SKA_MID, Telescope.SKA_LOW)
+
+
+def telescopes_to_validate(tmdata_dir: Path) -> list[Telescope]:
+    """The telescopes to validate: Mid and Low, and each other telescope whose
+    directory is in the tmdata.
+
+    :param tmdata_dir: the tmdata directory.
+    :return: the telescopes to validate.
+    """
+    return [
+        telescope
+        for telescope in Telescope
+        if telescope in COMPULSORY_TELESCOPES
+        or (tmdata_dir / TELESCOPE_FILES[telescope].directory).is_dir()
+    ]
 
 
 def get_file_models(tmdata_dir: Path) -> dict[str, type[BaseModel]]:
@@ -85,10 +65,64 @@ def get_file_models(tmdata_dir: Path) -> dict[str, type[BaseModel]]:
     :return: the storage model of each file, keyed by its path relative to
         ``tmdata_dir``.
     """
-    return FILE_MODELS | {
+    telescopes = telescopes_to_validate(tmdata_dir)
+    directory_models = {
+        directory: model
+        for telescope in telescopes
+        for directory, model in _directory_models(telescope).items()
+    } | {OBSERVING_CYCLES_TMDATA_DIR: CycleFile}
+    return {
+        path: model
+        for telescope in telescopes
+        for path, model in _file_models(telescope).items()
+    } | {
         path.relative_to(tmdata_dir).as_posix(): model
-        for directory, model in DIRECTORY_MODELS.items()
+        for directory, model in directory_models.items()
         for path in sorted((tmdata_dir / directory).glob("*.json"))
+    }
+
+
+def required_directories(tmdata_dir: Path) -> list[str]:
+    """The directories that must hold at least one file: without them, every
+    query of the telescope or cycles fails.
+
+    :param tmdata_dir: the tmdata directory.
+    :return: each validated telescope's array assemblies directory, and the
+        cycles directory.
+    """
+    return [
+        TELESCOPE_FILES[telescope].array_assemblies
+        for telescope in telescopes_to_validate(tmdata_dir)
+    ] + [OBSERVING_CYCLES_TMDATA_DIR]
+
+
+def _file_models(telescope: Telescope) -> dict[str, type[BaseModel]]:
+    """The storage model of each of a telescope's files."""
+    files = TELESCOPE_FILES[telescope]
+    if telescope in LOW_TELESCOPES:
+        return {
+            files.basic_capabilities: LowBasicCapabilitiesFile,
+            files.defaults: LowDefaultsFile,
+        }
+    return {
+        files.basic_capabilities: MidBasicCapabilitiesFile,
+        files.defaults: MidDefaultsFile,
+    }
+
+
+def _directory_models(telescope: Telescope) -> dict[str, type[BaseModel]]:
+    """The storage model of every file in each of a telescope's directories."""
+    files = TELESCOPE_FILES[telescope]
+    if telescope in LOW_TELESCOPES:
+        return {
+            files.array_assemblies: LowArrayAssemblyFile,
+            files.policies: LowPolicyFile,
+            files.subarray_templates: SubarrayTemplateLibraryFile,
+        }
+    return {
+        files.array_assemblies: MidArrayAssemblyFile,
+        files.policies: MidPolicyFile,
+        files.subarray_templates: SubarrayTemplateLibraryFile,
     }
 
 
@@ -133,7 +167,7 @@ def validate_tmdata(tmdata_dir: Path) -> list[str]:
     file_models = get_file_models(tmdata_dir)
     problems = [
         f"{directory}: no files found"
-        for directory in REQUIRED_DIRECTORIES
+        for directory in required_directories(tmdata_dir)
         if not any(name.startswith(f"{directory}/") for name in file_models)
     ]
     for name, model in file_models.items():

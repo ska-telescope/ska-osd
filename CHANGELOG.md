@@ -19,6 +19,8 @@ Unreleased
   stations 31, 32, 41 and 42. Their files and capabilities have Low's models, and the
   legacy API names them ``low_itf_ci`` and ``low_itf_em``. The ``LowTelescope`` type
   and ``LOW_TELESCOPES`` name the telescopes that have Low's models.
+  ``osd-validate-tmdata`` validates an ITF telescope's files only if its directory is
+  in the tmdata, so tmdata without the ITF telescopes is still valid.
 
 8.0.0
 *****

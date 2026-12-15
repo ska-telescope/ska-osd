@@ -63,6 +63,31 @@ def test_missing_required_directory_is_reported(tmdata, directory):
     assert validate_tmdata(tmdata) == [f"{directory}: no files found"]
 
 
+@pytest.mark.parametrize("telescope", ["ska_low_itf_ci", "ska_low_itf_em"])
+def test_tmdata_without_an_itf_telescope_is_valid(tmdata, telescope):
+    shutil.rmtree(tmdata / "telescopes" / telescope)
+
+    assert validate_tmdata(tmdata) == []
+
+
+@pytest.mark.parametrize("telescope", ["ska_mid", "ska_low"])
+def test_tmdata_without_mid_or_low_is_invalid(tmdata, telescope):
+    shutil.rmtree(tmdata / "telescopes" / telescope)
+
+    assert validate_tmdata(tmdata) == [
+        f"telescopes/{telescope}/array_assemblies: no files found",
+        f"telescopes/{telescope}/basic_capabilities.json: file not found",
+        f"telescopes/{telescope}/defaults.json: file not found",
+    ]
+
+
+def test_missing_file_of_a_present_itf_telescope_is_reported(tmdata):
+    path = "telescopes/ska_low_itf_ci/defaults.json"
+    (tmdata / path).unlink()
+
+    assert validate_tmdata(tmdata) == [f"{path}: file not found"]
+
+
 def test_invalid_json_is_reported(tmdata):
     (tmdata / LOW_DEFAULTS).write_text("{", encoding="utf-8")
 
