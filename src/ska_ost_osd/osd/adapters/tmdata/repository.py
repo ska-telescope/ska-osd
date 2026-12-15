@@ -6,7 +6,7 @@ from ska_telmodel_client import TMData
 
 from ska_ost_osd.osd.adapters.tmdata import storage
 from ska_ost_osd.osd.adapters.tmdata.models import CycleFile, MidDefaultsFile
-from ska_ost_osd.osd.common.constant import LowTelescope, Telescope
+from ska_ost_osd.osd.common.constant import LOW_TELESCOPES, LowTelescope, Telescope
 from ska_ost_osd.osd.exceptions import (
     ArrayAssemblyNotFoundError,
     CycleNotFoundError,
@@ -25,11 +25,9 @@ from ska_ost_osd.osd.models.cycles import Cycle, PolicyType
 from ska_ost_osd.osd.models.defaults import LowDefaults, MidDefaults, SPFRxParameters
 from ska_ost_osd.osd.models.subarray_templates import SubarrayTemplate
 
-_CAPABILITIES_MODELS = {
-    Telescope.SKA_MID: MidCapabilities,
-    Telescope.SKA_LOW: LowCapabilities,
-    Telescope.SKA_LOW_ITF_CI: LowCapabilities,
-}
+_CAPABILITIES_MODELS = {Telescope.SKA_MID: MidCapabilities} | dict.fromkeys(
+    LOW_TELESCOPES, LowCapabilities
+)
 
 
 class TMDataRepository:

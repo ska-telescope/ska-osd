@@ -24,35 +24,28 @@ from ska_ost_osd.osd.adapters.tmdata.models import (
     SubarrayTemplateLibraryFile,
 )
 from ska_ost_osd.osd.common.constant import (
+    LOW_TELESCOPES,
     OBSERVING_CYCLES_TMDATA_DIR,
     TELESCOPE_FILES,
     LowTelescope,
     Telescope,
 )
 
-_ARRAY_ASSEMBLY_FILE_MODELS = {
-    Telescope.SKA_MID: MidArrayAssemblyFile,
-    Telescope.SKA_LOW: LowArrayAssemblyFile,
-    Telescope.SKA_LOW_ITF_CI: LowArrayAssemblyFile,
-}
+_ARRAY_ASSEMBLY_FILE_MODELS = {Telescope.SKA_MID: MidArrayAssemblyFile} | dict.fromkeys(
+    LOW_TELESCOPES, LowArrayAssemblyFile
+)
 
-_POLICY_FILE_MODELS = {
-    Telescope.SKA_MID: MidPolicyFile,
-    Telescope.SKA_LOW: LowPolicyFile,
-    Telescope.SKA_LOW_ITF_CI: LowPolicyFile,
-}
+_POLICY_FILE_MODELS = {Telescope.SKA_MID: MidPolicyFile} | dict.fromkeys(
+    LOW_TELESCOPES, LowPolicyFile
+)
 
 _BASIC_CAPABILITIES_FILE_MODELS = {
-    Telescope.SKA_MID: MidBasicCapabilitiesFile,
-    Telescope.SKA_LOW: LowBasicCapabilitiesFile,
-    Telescope.SKA_LOW_ITF_CI: LowBasicCapabilitiesFile,
-}
+    Telescope.SKA_MID: MidBasicCapabilitiesFile
+} | dict.fromkeys(LOW_TELESCOPES, LowBasicCapabilitiesFile)
 
-_DEFAULTS_FILE_MODELS = {
-    Telescope.SKA_MID: MidDefaultsFile,
-    Telescope.SKA_LOW: LowDefaultsFile,
-    Telescope.SKA_LOW_ITF_CI: LowDefaultsFile,
-}
+_DEFAULTS_FILE_MODELS = {Telescope.SKA_MID: MidDefaultsFile} | dict.fromkeys(
+    LOW_TELESCOPES, LowDefaultsFile
+)
 
 
 def get_cycle_paths(tmdata: TMData) -> dict[str, str]:

@@ -325,14 +325,23 @@ class TestGetCapabilities:
             Telescope.SKA_LOW, "AA2", "AA2"
         ) == LOW_AA2.model_copy(update={"policy": "AA2"})
 
-    def test_reads_the_itf_ci_telescope_with_lows_models(self, test_tmdata_repository):
+    @pytest.mark.parametrize(
+        "telescope, receptor_ids",
+        [
+            (Telescope.SKA_LOW_ITF_CI, [51, 52]),
+            (Telescope.SKA_LOW_ITF_EM, [31, 32, 41, 42]),
+        ],
+    )
+    def test_reads_an_itf_telescope_with_lows_models(
+        self, test_tmdata_repository, telescope, receptor_ids
+    ):
         capabilities = test_tmdata_repository.get_capabilities(
-            Telescope.SKA_LOW_ITF_CI, "ska_low_itf_ci", "ska_low_itf_ci"
+            telescope, telescope.value, telescope.value
         )
 
         assert isinstance(capabilities, LowCapabilities)
-        assert capabilities.telescope == Telescope.SKA_LOW_ITF_CI
-        assert capabilities.receptors.receptor_ids == [51, 52]
+        assert capabilities.telescope == telescope
+        assert capabilities.receptors.receptor_ids == receptor_ids
         assert capabilities.receptors.max_baseline_km == 72.0
 
     def test_a_policy_changes_only_what_it_sets(self, test_tmdata_repository):

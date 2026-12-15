@@ -28,6 +28,7 @@ from ska_ost_osd.osd.adapters.tmdata.models import (
     SubarrayTemplateLibraryFile,
 )
 from ska_ost_osd.osd.common.constant import (
+    LOW_TELESCOPES,
     OBSERVING_CYCLES_TMDATA_DIR,
     TELESCOPE_FILES,
     Telescope,
@@ -35,35 +36,43 @@ from ska_ost_osd.osd.common.constant import (
 
 TMDATA_DIR = Path("tmdata")
 MID = TELESCOPE_FILES[Telescope.SKA_MID]
-LOW = TELESCOPE_FILES[Telescope.SKA_LOW]
-LOW_ITF_CI = TELESCOPE_FILES[Telescope.SKA_LOW_ITF_CI]
+LOW_TELESCOPE_FILES = [
+    TELESCOPE_FILES[telescope] for telescope in sorted(LOW_TELESCOPES)
+]
 FILE_MODELS: dict[str, type[BaseModel]] = {
     MID.basic_capabilities: MidBasicCapabilitiesFile,
-    LOW.basic_capabilities: LowBasicCapabilitiesFile,
-    LOW_ITF_CI.basic_capabilities: LowBasicCapabilitiesFile,
     MID.defaults: MidDefaultsFile,
-    LOW.defaults: LowDefaultsFile,
-    LOW_ITF_CI.defaults: LowDefaultsFile,
+} | {
+    path: model
+    for files in LOW_TELESCOPE_FILES
+    for path, model in (
+        (files.basic_capabilities, LowBasicCapabilitiesFile),
+        (files.defaults, LowDefaultsFile),
+    )
 }
 # The storage model of every file in each directory
-DIRECTORY_MODELS: dict[str, type[BaseModel]] = {
-    MID.array_assemblies: MidArrayAssemblyFile,
-    LOW.array_assemblies: LowArrayAssemblyFile,
-    LOW_ITF_CI.array_assemblies: LowArrayAssemblyFile,
-    MID.policies: MidPolicyFile,
-    LOW.policies: LowPolicyFile,
-    LOW_ITF_CI.policies: LowPolicyFile,
-    MID.subarray_templates: SubarrayTemplateLibraryFile,
-    LOW.subarray_templates: SubarrayTemplateLibraryFile,
-    LOW_ITF_CI.subarray_templates: SubarrayTemplateLibraryFile,
-    OBSERVING_CYCLES_TMDATA_DIR: CycleFile,
-}
+DIRECTORY_MODELS: dict[str, type[BaseModel]] = (
+    {
+        MID.array_assemblies: MidArrayAssemblyFile,
+        MID.policies: MidPolicyFile,
+        MID.subarray_templates: SubarrayTemplateLibraryFile,
+    }
+    | {
+        directory: model
+        for files in LOW_TELESCOPE_FILES
+        for directory, model in (
+            (files.array_assemblies, LowArrayAssemblyFile),
+            (files.policies, LowPolicyFile),
+            (files.subarray_templates, SubarrayTemplateLibraryFile),
+        )
+    }
+    | {OBSERVING_CYCLES_TMDATA_DIR: CycleFile}
+)
 # The directories that must hold at least one file: without them, every
 # query of the telescope or cycles fails
 REQUIRED_DIRECTORIES = (
     MID.array_assemblies,
-    LOW.array_assemblies,
-    LOW_ITF_CI.array_assemblies,
+    *(files.array_assemblies for files in LOW_TELESCOPE_FILES),
     OBSERVING_CYCLES_TMDATA_DIR,
 )
 

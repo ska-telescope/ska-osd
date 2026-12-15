@@ -62,6 +62,7 @@ _LEGACY_TELESCOPE_NAMES = {
     Telescope.SKA_MID: "mid",
     Telescope.SKA_LOW: "low",
     Telescope.SKA_LOW_ITF_CI: "low_itf_ci",
+    Telescope.SKA_LOW_ITF_EM: "low_itf_em",
 }
 
 # The legacy names of the cycle file fields, in the order the legacy response
@@ -109,8 +110,8 @@ class OSD:
         """Initialize the OSD class.
 
         :param telescope: requested telescope, such as ``Telescope.SKA_MID``
-            or ``Telescope.SKA_LOW``. The legacy names ``"mid"``, ``"low"``
-            and ``"low_itf_ci"`` are still accepted.
+            or ``Telescope.SKA_LOW``. The legacy names ``"mid"``, ``"low"``,
+            ``"low_itf_ci"`` and ``"low_itf_em"`` are still accepted.
         :param array_assembly: requested array assembly name, such as ``"AA2"``.
         :param tmdata: TMData, TMData class object.
         :param cycle_id: int, cycle identifier.
