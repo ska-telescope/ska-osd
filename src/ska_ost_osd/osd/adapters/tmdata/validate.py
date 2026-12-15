@@ -36,20 +36,26 @@ from ska_ost_osd.osd.common.constant import (
 TMDATA_DIR = Path("tmdata")
 MID = TELESCOPE_FILES[Telescope.SKA_MID]
 LOW = TELESCOPE_FILES[Telescope.SKA_LOW]
+LOW_ITF_CI = TELESCOPE_FILES[Telescope.SKA_LOW_ITF_CI]
 FILE_MODELS: dict[str, type[BaseModel]] = {
     MID.basic_capabilities: MidBasicCapabilitiesFile,
     LOW.basic_capabilities: LowBasicCapabilitiesFile,
+    LOW_ITF_CI.basic_capabilities: LowBasicCapabilitiesFile,
     MID.defaults: MidDefaultsFile,
     LOW.defaults: LowDefaultsFile,
+    LOW_ITF_CI.defaults: LowDefaultsFile,
 }
 # The storage model of every file in each directory
 DIRECTORY_MODELS: dict[str, type[BaseModel]] = {
     MID.array_assemblies: MidArrayAssemblyFile,
     LOW.array_assemblies: LowArrayAssemblyFile,
+    LOW_ITF_CI.array_assemblies: LowArrayAssemblyFile,
     MID.policies: MidPolicyFile,
     LOW.policies: LowPolicyFile,
+    LOW_ITF_CI.policies: LowPolicyFile,
     MID.subarray_templates: SubarrayTemplateLibraryFile,
     LOW.subarray_templates: SubarrayTemplateLibraryFile,
+    LOW_ITF_CI.subarray_templates: SubarrayTemplateLibraryFile,
     OBSERVING_CYCLES_TMDATA_DIR: CycleFile,
 }
 # The directories that must hold at least one file: without them, every
@@ -57,6 +63,7 @@ DIRECTORY_MODELS: dict[str, type[BaseModel]] = {
 REQUIRED_DIRECTORIES = (
     MID.array_assemblies,
     LOW.array_assemblies,
+    LOW_ITF_CI.array_assemblies,
     OBSERVING_CYCLES_TMDATA_DIR,
 )
 

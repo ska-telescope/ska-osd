@@ -63,9 +63,10 @@ class MidArrayAssemblyFile(OSDBaseModel):
 
 
 class LowArrayAssemblyFile(OSDBaseModel):
-    """Model for telescopes/ska_low/array_assemblies/<name>.json: one array
-    assembly, identified by its ``array_assembly``. Its subarray templates are
-    in the library that names it, if there is one."""
+    """Model for
+    telescopes/{ska_low,ska_low_itf_ci}/array_assemblies/<name>.json: one
+    array assembly, identified by its ``array_assembly``. Its subarray
+    templates are in the library that names it, if there is one."""
 
     array_assembly: str = Field(examples=["AA2"])
     available_bandwidth_hz: float = Field(gt=0)
@@ -191,10 +192,10 @@ class LowPolicyReceptors(OSDBaseModel):
 
 
 class LowPolicyFile(OSDBaseModel):
-    """Model for telescopes/ska_low/policies/<name>.json: what a cycle
-    offers of an array assembly. It mirrors LowArrayAssemblyFile with every
-    field optional, and sets only what it changes; the cycle names the array
-    assembly it applies to."""
+    """Model for telescopes/{ska_low,ska_low_itf_ci}/policies/<name>.json:
+    what a cycle offers of an array assembly. It mirrors LowArrayAssemblyFile
+    with every field optional, and sets only what it changes; the cycle names
+    the array assembly it applies to."""
 
     policy: str = Field(examples=["AA2_SV"])
     available_bandwidth_hz: float | None = Field(default=None, gt=0)
@@ -209,7 +210,7 @@ MidBasicCapabilitiesFile = MidBasicCapabilities
 """Model for telescopes/ska_mid/basic_capabilities.json."""
 
 LowBasicCapabilitiesFile = LowBasicCapabilities
-"""Model for telescopes/ska_low/basic_capabilities.json."""
+"""Model for telescopes/{ska_low,ska_low_itf_ci}/basic_capabilities.json."""
 
 
 class AvoidanceConstraints(OSDBaseModel):
@@ -243,7 +244,7 @@ class MidDefaultsFile(OSDBaseModel):
 
 
 class LowDefaultsFile(OSDBaseModel):
-    """Top-level model for telescopes/ska_low/defaults.json."""
+    """Top-level model for telescopes/{ska_low,ska_low_itf_ci}/defaults.json."""
 
     constraints: AvoidanceConstraints
     quality_attribute_metrics: LowQualityAttributeMetrics

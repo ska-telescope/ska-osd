@@ -14,6 +14,10 @@ Unreleased
   ``OSD_VALIDATOR_VERSION`` in the ``Makefile``.
 * Removed the legacy tmdata files, except ``tmdata/version_mapping``
   for forward compatibility.
+* Added the SKA Low ITF CI telescope, ``Telescope.SKA_LOW_ITF_CI``: Low with ITF CI
+  stations 51 and 52. Its files and capabilities have Low's models, and the legacy
+  API names it ``low_itf_ci``. The ``LowTelescope`` type and ``LOW_TELESCOPES`` name
+  the telescopes that have Low's models.
 
 8.0.0
 *****

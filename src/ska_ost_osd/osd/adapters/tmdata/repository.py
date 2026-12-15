@@ -6,7 +6,7 @@ from ska_telmodel_client import TMData
 
 from ska_ost_osd.osd.adapters.tmdata import storage
 from ska_ost_osd.osd.adapters.tmdata.models import CycleFile, MidDefaultsFile
-from ska_ost_osd.osd.common.constant import Telescope
+from ska_ost_osd.osd.common.constant import LowTelescope, Telescope
 from ska_ost_osd.osd.exceptions import (
     ArrayAssemblyNotFoundError,
     CycleNotFoundError,
@@ -28,6 +28,7 @@ from ska_ost_osd.osd.models.subarray_templates import SubarrayTemplate
 _CAPABILITIES_MODELS = {
     Telescope.SKA_MID: MidCapabilities,
     Telescope.SKA_LOW: LowCapabilities,
+    Telescope.SKA_LOW_ITF_CI: LowCapabilities,
 }
 
 
@@ -64,7 +65,7 @@ class TMDataRepository:
     def get_defaults(self, telescope: Literal[Telescope.SKA_MID]) -> MidDefaults: ...
 
     @overload
-    def get_defaults(self, telescope: Literal[Telescope.SKA_LOW]) -> LowDefaults: ...
+    def get_defaults(self, telescope: LowTelescope) -> LowDefaults: ...
 
     def get_defaults(self, telescope: Telescope) -> MidDefaults | LowDefaults:
         defaults = storage.get_telescope_defaults(self._tmdata, telescope)
@@ -84,7 +85,7 @@ class TMDataRepository:
 
     @overload
     def get_basic_capabilities(
-        self, telescope: Literal[Telescope.SKA_LOW]
+        self, telescope: LowTelescope
     ) -> LowBasicCapabilities: ...
 
     def get_basic_capabilities(
@@ -114,7 +115,7 @@ class TMDataRepository:
 
     @overload
     def get_array_assembly_capabilities(
-        self, telescope: Literal[Telescope.SKA_LOW]
+        self, telescope: LowTelescope
     ) -> list[LowCapabilities]: ...
 
     def get_array_assembly_capabilities(
@@ -136,7 +137,7 @@ class TMDataRepository:
     @overload
     def get_capabilities(
         self,
-        telescope: Literal[Telescope.SKA_LOW],
+        telescope: LowTelescope,
         array_assembly: str,
         policy_id: str | None = None,
     ) -> LowCapabilities: ...

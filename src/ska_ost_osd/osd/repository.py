@@ -8,7 +8,7 @@ inside its implementation.
 
 from typing import Literal, Protocol, overload
 
-from ska_ost_osd.osd.common.constant import Telescope
+from ska_ost_osd.osd.common.constant import LowTelescope, Telescope
 from ska_ost_osd.osd.models.capabilities import (
     Capabilities,
     LowBasicCapabilities,
@@ -50,7 +50,7 @@ class OSDRepository(Protocol):
     def get_defaults(self, telescope: Literal[Telescope.SKA_MID]) -> MidDefaults: ...
 
     @overload
-    def get_defaults(self, telescope: Literal[Telescope.SKA_LOW]) -> LowDefaults: ...
+    def get_defaults(self, telescope: LowTelescope) -> LowDefaults: ...
 
     def get_defaults(self, telescope: Telescope) -> MidDefaults | LowDefaults:
         """A telescope's defaults: Mid's SPFRx defaults or Low's quality
@@ -64,7 +64,7 @@ class OSDRepository(Protocol):
 
     @overload
     def get_basic_capabilities(
-        self, telescope: Literal[Telescope.SKA_LOW]
+        self, telescope: LowTelescope
     ) -> LowBasicCapabilities: ...
 
     def get_basic_capabilities(
@@ -90,7 +90,7 @@ class OSDRepository(Protocol):
 
     @overload
     def get_array_assembly_capabilities(
-        self, telescope: Literal[Telescope.SKA_LOW]
+        self, telescope: LowTelescope
     ) -> list[LowCapabilities]: ...
 
     def get_array_assembly_capabilities(
@@ -111,7 +111,7 @@ class OSDRepository(Protocol):
     @overload
     def get_capabilities(
         self,
-        telescope: Literal[Telescope.SKA_LOW],
+        telescope: LowTelescope,
         array_assembly: str,
         policy_id: str | None = None,
     ) -> LowCapabilities: ...

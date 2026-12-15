@@ -26,27 +26,32 @@ from ska_ost_osd.osd.adapters.tmdata.models import (
 from ska_ost_osd.osd.common.constant import (
     OBSERVING_CYCLES_TMDATA_DIR,
     TELESCOPE_FILES,
+    LowTelescope,
     Telescope,
 )
 
 _ARRAY_ASSEMBLY_FILE_MODELS = {
     Telescope.SKA_MID: MidArrayAssemblyFile,
     Telescope.SKA_LOW: LowArrayAssemblyFile,
+    Telescope.SKA_LOW_ITF_CI: LowArrayAssemblyFile,
 }
 
 _POLICY_FILE_MODELS = {
     Telescope.SKA_MID: MidPolicyFile,
     Telescope.SKA_LOW: LowPolicyFile,
+    Telescope.SKA_LOW_ITF_CI: LowPolicyFile,
 }
 
 _BASIC_CAPABILITIES_FILE_MODELS = {
     Telescope.SKA_MID: MidBasicCapabilitiesFile,
     Telescope.SKA_LOW: LowBasicCapabilitiesFile,
+    Telescope.SKA_LOW_ITF_CI: LowBasicCapabilitiesFile,
 }
 
 _DEFAULTS_FILE_MODELS = {
     Telescope.SKA_MID: MidDefaultsFile,
     Telescope.SKA_LOW: LowDefaultsFile,
+    Telescope.SKA_LOW_ITF_CI: LowDefaultsFile,
 }
 
 
@@ -113,7 +118,7 @@ def get_policy_file(
 
 @overload
 def get_policy_file(
-    tmdata: TMData, telescope: Literal[Telescope.SKA_LOW], policy_id: str
+    tmdata: TMData, telescope: LowTelescope, policy_id: str
 ) -> LowPolicyFile: ...
 
 
@@ -146,7 +151,7 @@ def get_array_assembly_files(
 
 @overload
 def get_array_assembly_files(
-    tmdata: TMData, telescope: Literal[Telescope.SKA_LOW]
+    tmdata: TMData, telescope: LowTelescope
 ) -> dict[str, LowArrayAssemblyFile]: ...
 
 
@@ -182,7 +187,7 @@ def get_telescope_basic_capabilities(
 
 @overload
 def get_telescope_basic_capabilities(
-    tmdata: TMData, telescope: Literal[Telescope.SKA_LOW]
+    tmdata: TMData, telescope: LowTelescope
 ) -> LowBasicCapabilitiesFile: ...
 
 
@@ -213,7 +218,7 @@ def get_telescope_defaults(
 
 @overload
 def get_telescope_defaults(
-    tmdata: TMData, telescope: Literal[Telescope.SKA_LOW]
+    tmdata: TMData, telescope: LowTelescope
 ) -> LowDefaultsFile: ...
 
 

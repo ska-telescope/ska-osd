@@ -5,7 +5,7 @@ response models, so the response doesn't change with the domain models."""
 from enum import StrEnum
 from typing import Literal, overload
 
-from ska_ost_osd.osd.common.constant import Telescope
+from ska_ost_osd.osd.common.constant import LowTelescope, Telescope
 from ska_ost_osd.osd.models.capabilities import (
     LowCapabilities,
     MidBasicCapabilities,
@@ -151,7 +151,7 @@ def get_frequency_band(
 
 @overload
 def get_frequency_band(
-    repository: OSDRepository, telescope: Literal[Telescope.SKA_LOW]
+    repository: OSDRepository, telescope: LowTelescope
 ) -> LowFrequencyBand: ...
 
 
@@ -240,7 +240,7 @@ def get_subarray(
 @overload
 def get_subarray(
     repository: OSDRepository,
-    telescope: Literal[Telescope.SKA_LOW],
+    telescope: LowTelescope,
     array_assembly: str,
     policy_id: str | None = None,
 ) -> LowSubarray: ...

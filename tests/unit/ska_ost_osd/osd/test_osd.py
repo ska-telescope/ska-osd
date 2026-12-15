@@ -17,7 +17,7 @@ pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
 @pytest.mark.parametrize(
     "telescope, array_assembly, expected_telescopes",
     [
-        (None, None, {"mid", "low"}),
+        (None, None, {"mid", "low", "low_itf_ci"}),
         (
             "mid",
             None,
@@ -57,7 +57,7 @@ def test_get_osd_data_without_cycle_returns_complete_catalogue(tests_tmdata):
 
     assert error_msgs == []
     assert "observatory_policy" not in result
-    assert set(result["capabilities"]) == {"mid", "low"}
+    assert set(result["capabilities"]) == {"mid", "low", "low_itf_ci"}
 
     for capability in ("mid", "low"):
         assert set(result["capabilities"][capability]) == {
@@ -65,6 +65,10 @@ def test_get_osd_data_without_cycle_returns_complete_catalogue(tests_tmdata):
             "AA1",
             "AA2",
         }
+    assert set(result["capabilities"]["low_itf_ci"]) == {
+        "basic_capabilities",
+        "ska_low_itf_ci",
+    }
 
 
 def test_invalid_get_osd_data_capability(tests_tmdata):

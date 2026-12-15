@@ -52,6 +52,7 @@ def test_missing_file_is_reported(tmdata):
     [
         "telescopes/ska_mid/array_assemblies",
         "telescopes/ska_low/array_assemblies",
+        "telescopes/ska_low_itf_ci/array_assemblies",
         "cycles",
     ],
 )
@@ -132,14 +133,14 @@ def test_different_serialisation_is_reported(tmp_path):
 
 def test_main_passes_valid_tmdata(tmdata, capsys):
     assert main([str(tmdata)]) == 0
-    assert capsys.readouterr().out == "17 tmdata files are valid\n"
+    assert capsys.readouterr().out == "21 tmdata files are valid\n"
 
 
 def test_main_defaults_to_tmdata_where_it_is_run(tmdata, monkeypatch, capsys):
     monkeypatch.chdir(tmdata.parent)
 
     assert main([]) == 0
-    assert capsys.readouterr().out == "17 tmdata files are valid\n"
+    assert capsys.readouterr().out == "21 tmdata files are valid\n"
 
 
 def test_main_fails_invalid_tmdata(tmdata, capsys):

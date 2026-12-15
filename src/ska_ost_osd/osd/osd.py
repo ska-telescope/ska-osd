@@ -30,6 +30,7 @@ from .adapters.tmdata.storage import (
     get_subarray_template_library,
 )
 from .common.constant import (
+    LOW_TELESCOPES,
     RELEASE_FILE_PATH_LATEST,
     Telescope,
     osd_file_mapping,
@@ -60,6 +61,7 @@ def _deprecated(function):
 _LEGACY_TELESCOPE_NAMES = {
     Telescope.SKA_MID: "mid",
     Telescope.SKA_LOW: "low",
+    Telescope.SKA_LOW_ITF_CI: "low_itf_ci",
 }
 
 # The legacy names of the cycle file fields, in the order the legacy response
@@ -106,9 +108,9 @@ class OSD:
     ) -> None:
         """Initialize the OSD class.
 
-        :param telescope: requested telescope, ``Telescope.SKA_MID`` or
-            ``Telescope.SKA_LOW``. The legacy names ``"mid"`` and ``"low"``
-            are still accepted.
+        :param telescope: requested telescope, such as ``Telescope.SKA_MID``
+            or ``Telescope.SKA_LOW``. The legacy names ``"mid"``, ``"low"``
+            and ``"low_itf_ci"`` are still accepted.
         :param array_assembly: requested array assembly name, such as ``"AA2"``.
         :param tmdata: TMData, TMData class object.
         :param cycle_id: int, cycle identifier.
@@ -438,7 +440,7 @@ class OSD:
         modes = capabilities.pop("observing_modes")
         capabilities["number_zoom_windows"] = modes["spectral"]["max_zoom_windows"]
         capabilities["number_zoom_channels"] = modes["spectral"]["max_zoom_channels"]
-        if telescope == Telescope.SKA_LOW and "zoom_factors" in modes["spectral"]:
+        if telescope in LOW_TELESCOPES and "zoom_factors" in modes["spectral"]:
             capabilities["allowed_zoom_factors"] = _legacy_zoom_factors(
                 modes["spectral"]["zoom_factors"]
             )
