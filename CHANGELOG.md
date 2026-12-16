@@ -14,13 +14,8 @@ Unreleased
   ``OSD_VALIDATOR_VERSION`` in the ``Makefile``.
 * Removed the legacy tmdata files, except ``tmdata/version_mapping``
   for forward compatibility.
-* Added the SKA Low ITF CI and EM telescopes, ``Telescope.SKA_LOW_ITF_CI`` and
-  ``Telescope.SKA_LOW_ITF_EM``: Low with the ITF's CI stations 51 and 52, and EM
-  stations 31, 32, 41 and 42. Their files and capabilities have Low's models, and the
-  legacy API names them ``low_itf_ci`` and ``low_itf_em``. The ``LowTelescope`` type
-  and ``LOW_TELESCOPES`` name the telescopes that have Low's models.
-  ``osd-validate-tmdata`` validates an ITF telescope's files only if its directory is
-  in the tmdata, so tmdata without the ITF telescopes is still valid.
+* Added the ``SKA_LOW_ITF_CI`` and ``SKA_LOW_ITF_EM`` telescopes, which use Low's
+  models. ``osd-validate-tmdata`` validates them only if present in the tmdata.
 
 8.0.0
 *****
