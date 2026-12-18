@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Literal, get_args
 
 # Legacy files, kept for older releases and for consumers that read them
 # directly; the current code does not read them
@@ -24,10 +25,21 @@ osd_file_mapping = {
 
 
 class Telescope(StrEnum):
-    """Supported telescopes, with the values of the PDM's ``TelescopeType``."""
+    """Supported telescopes. Mid and Low have the values of the PDM's
+    ``TelescopeType``; the ITF CI and EM telescopes are Low telescopes with
+    their own receptors."""
 
     SKA_LOW = "ska_low"
+    SKA_LOW_ITF_CI = "ska_low_itf_ci"
+    SKA_LOW_ITF_EM = "ska_low_itf_em"
     SKA_MID = "ska_mid"
+
+
+# The telescopes whose files and capabilities have Low's models
+LowTelescope = Literal[
+    Telescope.SKA_LOW, Telescope.SKA_LOW_ITF_CI, Telescope.SKA_LOW_ITF_EM
+]
+LOW_TELESCOPES: frozenset[Telescope] = frozenset(get_args(LowTelescope))
 
 
 @dataclass(frozen=True)

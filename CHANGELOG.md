@@ -14,6 +14,8 @@ Unreleased
   ``OSD_VALIDATOR_VERSION`` in the ``Makefile``.
 * Removed the legacy tmdata files, except ``tmdata/version_mapping``
   for forward compatibility.
+* Added the ``SKA_LOW_ITF_CI`` and ``SKA_LOW_ITF_EM`` telescopes, which use Low's
+  models. ``osd-validate-tmdata`` validates them only if present in the tmdata.
 
 8.0.0
 *****

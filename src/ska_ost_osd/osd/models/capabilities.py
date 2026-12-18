@@ -3,7 +3,7 @@ from typing import Annotated, Any, Literal, Self
 
 from pydantic import AliasChoices, Field, computed_field, model_validator
 
-from ska_ost_osd.osd.common.constant import Telescope
+from ska_ost_osd.osd.common.constant import LowTelescope, Telescope
 from ska_ost_osd.osd.exceptions import (
     Band5bSubbandNotFoundError,
     FrequencyBandNotFoundError,
@@ -361,7 +361,7 @@ class LowBasicCapabilities(OSDBaseModel):
     """Low's frequency band, elevation limits, coarse channels and observing modes.
     tmdata: ``basic_capabilities``."""
 
-    telescope: Literal[Telescope.SKA_LOW]
+    telescope: LowTelescope
     frequency_band: FrequencyBand
     elevation_limits: ElevationLimits
     sps: LowBasicSPS
@@ -508,7 +508,7 @@ class LowCapabilities(OSDBaseModel):
     """Everything Low offers: its basic capabilities, an array assembly's
     capabilities, and a policy's changes to them if one applies."""
 
-    telescope: Literal[Telescope.SKA_LOW]
+    telescope: LowTelescope
     array_assembly: str = Field(examples=["AA2"])
     policy: str | None = Field(default=None, examples=["AA2_SV"])
     frequency_band: FrequencyBand

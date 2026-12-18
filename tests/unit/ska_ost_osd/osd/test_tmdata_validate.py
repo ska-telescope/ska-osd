@@ -52,6 +52,8 @@ def test_missing_file_is_reported(tmdata):
     [
         "telescopes/ska_mid/array_assemblies",
         "telescopes/ska_low/array_assemblies",
+        "telescopes/ska_low_itf_ci/array_assemblies",
+        "telescopes/ska_low_itf_em/array_assemblies",
         "cycles",
     ],
 )
@@ -59,6 +61,31 @@ def test_missing_required_directory_is_reported(tmdata, directory):
     shutil.rmtree(tmdata / directory)
 
     assert validate_tmdata(tmdata) == [f"{directory}: no files found"]
+
+
+@pytest.mark.parametrize("telescope", ["ska_low_itf_ci", "ska_low_itf_em"])
+def test_tmdata_without_an_itf_telescope_is_valid(tmdata, telescope):
+    shutil.rmtree(tmdata / "telescopes" / telescope)
+
+    assert validate_tmdata(tmdata) == []
+
+
+@pytest.mark.parametrize("telescope", ["ska_mid", "ska_low"])
+def test_tmdata_without_mid_or_low_is_invalid(tmdata, telescope):
+    shutil.rmtree(tmdata / "telescopes" / telescope)
+
+    assert validate_tmdata(tmdata) == [
+        f"telescopes/{telescope}/array_assemblies: no files found",
+        f"telescopes/{telescope}/basic_capabilities.json: file not found",
+        f"telescopes/{telescope}/defaults.json: file not found",
+    ]
+
+
+def test_missing_file_of_a_present_itf_telescope_is_reported(tmdata):
+    path = "telescopes/ska_low_itf_ci/defaults.json"
+    (tmdata / path).unlink()
+
+    assert validate_tmdata(tmdata) == [f"{path}: file not found"]
 
 
 def test_invalid_json_is_reported(tmdata):
@@ -132,14 +159,14 @@ def test_different_serialisation_is_reported(tmp_path):
 
 def test_main_passes_valid_tmdata(tmdata, capsys):
     assert main([str(tmdata)]) == 0
-    assert capsys.readouterr().out == "17 tmdata files are valid\n"
+    assert capsys.readouterr().out == "25 tmdata files are valid\n"
 
 
 def test_main_defaults_to_tmdata_where_it_is_run(tmdata, monkeypatch, capsys):
     monkeypatch.chdir(tmdata.parent)
 
     assert main([]) == 0
-    assert capsys.readouterr().out == "17 tmdata files are valid\n"
+    assert capsys.readouterr().out == "25 tmdata files are valid\n"
 
 
 def test_main_fails_invalid_tmdata(tmdata, capsys):

@@ -10,7 +10,7 @@ from ska_ost_osd.osd.exceptions import (
     CycleNotFoundError,
     PolicyNotFoundError,
 )
-from ska_ost_osd.osd.models.capabilities import merge_capabilities
+from ska_ost_osd.osd.models.capabilities import LowCapabilities, merge_capabilities
 from ska_ost_osd.osd.models.cycles import Cycle, PolicyType
 from tests.unit.ska_ost_osd.osd.expected import (
     CYCLE_1,
@@ -324,6 +324,25 @@ class TestGetCapabilities:
         assert test_tmdata_repository.get_capabilities(
             Telescope.SKA_LOW, "AA2", "AA2"
         ) == LOW_AA2.model_copy(update={"policy": "AA2"})
+
+    @pytest.mark.parametrize(
+        "telescope, receptor_ids",
+        [
+            (Telescope.SKA_LOW_ITF_CI, [51, 52]),
+            (Telescope.SKA_LOW_ITF_EM, [31, 32, 41, 42]),
+        ],
+    )
+    def test_reads_an_itf_telescope_with_lows_models(
+        self, test_tmdata_repository, telescope, receptor_ids
+    ):
+        capabilities = test_tmdata_repository.get_capabilities(
+            telescope, telescope.value, telescope.value
+        )
+
+        assert isinstance(capabilities, LowCapabilities)
+        assert capabilities.telescope == telescope
+        assert capabilities.receptors.receptor_ids == receptor_ids
+        assert capabilities.receptors.max_baseline_km == 72.0
 
     def test_a_policy_changes_only_what_it_sets(self, test_tmdata_repository):
         assert (
